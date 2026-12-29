@@ -1,0 +1,30 @@
+# Example: merge into the existing template integration; adjust entity IDs.
+template:
+  - binary_sensor:
+      - name: "OpenCardin closed"
+        unique_id: opencardin_closed_confirmation
+        state: >
+          {{ is_state('binary_sensor.opencardin_gateway_di3', 'on') }}
+        availability: >
+          {{ states('binary_sensor.opencardin_gateway_di3') in ['on', 'off'] }}
+
+  - cover:
+      - name: "OpenCardin gate"
+        unique_id: opencardin_gate_cover
+        device_class: gate
+        state: >
+          {{ 'closed' if is_state('binary_sensor.opencardin_gateway_di3', 'on') else 'open' }}
+        availability: >
+          {{ states('binary_sensor.opencardin_gateway_di3') in ['on', 'off'] }}
+        open_cover:
+          - action: button.press
+            target:
+              entity_id: button.opencardin_gateway_ouvrir_portail
+        close_cover:
+          - action: button.press
+            target:
+              entity_id: button.opencardin_gateway_fermer_portail
+        stop_cover:
+          - action: button.press
+            target:
+              entity_id: button.opencardin_gateway_arreter_portail
